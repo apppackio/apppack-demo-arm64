@@ -17,9 +17,9 @@ To make the tests and release check enforce the architecture, set `EXPECTED_ARCH
 
 ## Build systems
 
-The default is buildpacks: `heroku/builder:24` with `heroku/python` and `heroku/procfile`. `heroku-22` images are amd64-only, so arm64 needs 24. Python is pinned in `.python-version` (3.13). Processes come from the `Procfile`.
+The default is buildpacks: `heroku/builder:24` with `heroku/python` and `heroku/procfile`. `heroku-22` images are amd64-only, so arm64 needs 24. Dependencies come from `pyproject.toml` and `uv.lock`, which the buildpack installs with uv. Python is pinned in `.python-version` (3.13), which is required for uv projects. Processes come from the `Procfile`.
 
-A `Dockerfile` (`python:3.13-slim`, a multi-arch base that builds natively on either architecture) is also included. AppPack only reads `apppack.toml`, so to switch, replace its contents with this and push:
+A `Dockerfile` (`python:3.13-slim` plus uv, installing from `uv.lock`; both are multi-arch, so it builds natively on either architecture) is also included. AppPack only reads `apppack.toml`, so to switch, replace its contents with this and push:
 
 ```toml
 [build]
@@ -72,10 +72,10 @@ When the pipeline finishes, `curl https://<app-url>/arch` and confirm `machine` 
 ## Local development
 
 ```bash
-uv venv && uv pip install -r requirements.txt
-.venv/bin/python -m unittest tests.py
-EXPECTED_ARCH=arm64 .venv/bin/python -m unittest tests.py
-PORT=8000 .venv/bin/gunicorn --bind 0.0.0.0:8000 app:app
+uv sync
+uv run python -m unittest tests.py
+EXPECTED_ARCH=arm64 uv run python -m unittest tests.py
+uv run gunicorn --bind 0.0.0.0:8000 app:app
 ```
 
 Docker, for either architecture:

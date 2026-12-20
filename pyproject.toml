@@ -1,0 +1,11 @@
+[project]
+name = "apppack-demo-arm64"
+version = "0.1.0"
+description = "Flask app for testing arm64 builds and deploys on AppPack"
+requires-python = ">=3.13"
+dependencies = [
+    "flask",
+    "gunicorn",
+    "numpy",
+    "psycopg[binary]",
+]
